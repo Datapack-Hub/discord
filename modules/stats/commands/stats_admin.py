@@ -51,10 +51,20 @@ class StatsAdminCommand(discord.Cog):
 
     @stad.command(name="get-recap", description="Get the recap link for any user")
     async def recap_role(self, inter: discord.ApplicationContext, member: discord.Member):
-        token = utils.encrypt_user_id(member.id)
-        url = f"https://datapackhub.net/recap/{token}"
-        
-        await inter.response.send_message(view=RecapView(url), ephemeral=True)
+        if member.id in [r["id"] for r in RECAP_HELPERS]:
+            token = utils.encrypt_user_id(member.id)
+            url = f"https://datapackhub.net/recap/{token}"
+            from modules.stats.components.views import RecapView
+            
+            await inter.response.send_message(
+                view=RecapView(url),
+                ephemeral=True
+            )
+        else:
+            await inter.response.send_message(
+                content="Sorry, we haven't got any data on this user helping other people this year.",
+                ephemeral=True
+            )
     
     @stad.command(description="Refreshes all stats. Only run this if you know what you're doing!")
     async def stats(inter: discord.ApplicationContext, channel: discord.ForumChannel):
