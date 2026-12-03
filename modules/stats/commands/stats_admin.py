@@ -44,8 +44,9 @@ class StatsAdminCommand(discord.Cog):
         for h in RECAP_HELPERS:
             user = inter.guild.get_member(h["id"])
             if user:
-                await user.add_roles(role)
-                successes += 1
+                if not role in user.roles:
+                    await user.add_roles(role)
+                    successes += 1
         await inter.followup.send(content=f"Added role to {successes} people (out of {len(RECAP_HELPERS)})")
 
     @stad.command(name="get-recap", description="Get the recap link for any user")
@@ -65,8 +66,7 @@ class StatsAdminCommand(discord.Cog):
             
             print(f"{len(threads)!s} threads found.")
 
-            # Use asyncio.gather to process threads concurrently, but limit concurrency to avoid rate limits
-            semaphore = asyncio.Semaphore(6)  # Adjust concurrency as needed
+            semaphore = asyncio.Semaphore(6) 
 
             async def process_thread(thread: discord.Thread, idx):
                 async with semaphore:
