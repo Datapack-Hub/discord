@@ -12,7 +12,8 @@ from dateutil import rrule
 import re
 import utils
 import variables
-from modules.stats.components.views import GetRecapView, RecapView
+from modules.stats.components.views import GetRecapView
+from modules.stats.recap_helpers import RECAP_HELPERS
 
 def open_stats(flags: str = "r"):
     os.chdir(ROOT_DIR)
@@ -142,10 +143,20 @@ class StatsCommand(discord.Cog, name="stats"):
 
     @discord.slash_command(name="recap", description="Get your 2026 Helper Recap.")
     async def recap(self, inter: discord.ApplicationContext):
-        token = utils.encrypt_user_id(inter.author.id)
-        url = f"https://datapackhub.net/recap/{token}"
-        
-        await inter.response.send_message(view=RecapView(url), ephemeral=True)
+        if inter.author.id in [r["id"] for r in RECAP_HELPERS]:
+            token = utils.encrypt_user_id(inter.author.id)
+            url = f"https://datapackhub.net/recap/{token}"
+            from modules.stats.components.views import RecapView
+            
+            await inter.response.send_message(
+                view=RecapView(url),
+                ephemeral=True
+            )
+        else:
+            await inter.response.send_message(
+                content="Sorry, we haven't got any data on you helping other people this year, so your recap is empty! If you think this is an error, then let us know.",
+                ephemeral=True
+            )
         
     stats = discord.SlashCommandGroup(name="stats")
     
