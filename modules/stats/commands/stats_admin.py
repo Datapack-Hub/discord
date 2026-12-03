@@ -2,7 +2,8 @@ import discord, json, asyncio
 import variables
 import utils
 import utils.log as Log
-from modules.stats.components.views import GetRecapView
+from modules.stats.components.views import GetRecapView, RecapView
+from modules.stats.recap_helpers import RECAP_HELPERS
 
 def format_duration_between(date_time_start, date_time_end):
     time_difference = date_time_end - date_time_start
@@ -35,6 +36,24 @@ class StatsAdminCommand(discord.Cog):
             view=GetRecapView()
         )
         await inter.response.send_message("done!",ephemeral=True)
+
+    @stad.command(name="apply-recap-role", description="Apply the Helper 2026 role to anyone who helped in 2026")
+    async def recap_role(self, inter: discord.ApplicationContext, role: discord.Role):
+        await inter.response.defer()
+        successes = 0
+        for h in RECAP_HELPERS:
+            user = inter.guild.get_member(h["id"])
+            if user:
+                await user.add_roles(role)
+                successes += 1
+        await inter.followup.send(content=f"Added role to {successes} people (out of {len(RECAP_HELPERS)})")
+
+    @stad.command(name="get-recap", description="Get the recap link for any user")
+    async def recap_role(self, inter: discord.ApplicationContext, member: discord.Member):
+        token = utils.encrypt_user_id(member.id)
+        url = f"https://datapackhub.net/recap/{token}"
+        
+        await inter.response.send_message(view=RecapView(url), ephemeral=True)
     
     @stad.command(description="Refreshes all stats. Only run this if you know what you're doing!")
     async def stats(inter: discord.ApplicationContext, channel: discord.ForumChannel):
