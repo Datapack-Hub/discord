@@ -10,6 +10,9 @@ import matplotlib.font_manager as fm
 from collections import Counter
 from dateutil import rrule
 import re
+import utils
+import variables
+from modules.stats.components.views import GetRecapView, RecapView
 
 def open_stats(flags: str = "r"):
     os.chdir(ROOT_DIR)
@@ -129,6 +132,20 @@ def parse_date_range(date_range: str):
 class StatsCommand(discord.Cog, name="stats"):
     def __init__(self, bot):
         self.bot = bot
+        self._registered = False
+
+    @discord.Cog.listener()
+    async def on_ready(self):
+        if not self._registered:
+            self.bot.add_view(GetRecapView())
+            self._registered = True
+
+    @discord.slash_command(name="recap", description="Get your 2026 Helper Recap.")
+    async def recap(self, inter: discord.ApplicationContext):
+        token = utils.encrypt_user_id(inter.author.id)
+        url = f"https://datapackhub.net/recap/{token}"
+        
+        await inter.response.send_message(view=RecapView(url), ephemeral=True)
         
     stats = discord.SlashCommandGroup(name="stats")
     

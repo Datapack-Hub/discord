@@ -1,6 +1,8 @@
 import discord, json, asyncio
 import variables
+import utils
 import utils.log as Log
+from modules.stats.components.views import GetRecapView
 
 def format_duration_between(date_time_start, date_time_end):
     time_difference = date_time_end - date_time_start
@@ -26,6 +28,13 @@ class StatsAdminCommand(discord.Cog):
         self.bot = bot
         
     stad = discord.SlashCommandGroup(name="stats-admin")
+
+    @stad.command(name="send-recap", description="Send the message with the button to generate 2026 Helper Recap page.")
+    async def send_recap(self, inter: discord.ApplicationContext):
+        await inter.channel.send(
+            view=GetRecapView()
+        )
+        await inter.response.send_message("done!",ephemeral=True)
     
     @stad.command(description="Refreshes all stats. Only run this if you know what you're doing!")
     async def stats(inter: discord.ApplicationContext, channel: discord.ForumChannel):
